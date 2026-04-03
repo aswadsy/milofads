@@ -1,0 +1,12 @@
+node_modules/
+.env
+db/*.db
+db/*.db-shm
+db/*.db-wal
+uploads/
+sessions/
+.server.lock
+whatsapp-session/
+.wwebjs_auth/
+.wwebjs_cache/
+touch.tmp

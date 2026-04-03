@@ -1,0 +1,343 @@
+<div class="acc-approvals-page w-full max-w-6xl mx-auto min-w-0 px-4 sm:px-0 pb-10" dir="rtl">
+  <!-- أزرار مدمجة — erp-toolbar-actions: Grid موبايل موحّد بين المتصفحات -->
+  <div class="mb-6 erp-toolbar-actions">
+    <button type="button" onclick="accOpenBulk()" class="inline-flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 min-h-[2.75rem] sm:min-h-0 sm:px-4 sm:py-2.5 bg-slate-700 text-white text-[11px] leading-snug sm:text-sm font-semibold shadow-md hover:bg-slate-800 active:scale-[0.99] transition text-center touch-manipulation">رفع أرصدة</button>
+    <button type="button" onclick="accOpenDelivery()" class="inline-flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 min-h-[2.75rem] sm:min-h-0 sm:px-4 sm:py-2.5 bg-emerald-600 text-white text-[11px] leading-snug sm:text-sm font-semibold shadow-md hover:bg-emerald-700 active:scale-[0.99] transition text-center touch-manipulation">تسليم</button>
+    <button type="button" onclick="accOpenAdd()" class="inline-flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 min-h-[2.75rem] sm:min-h-0 sm:px-4 sm:py-2.5 bg-gradient-to-br from-indigo-600 to-indigo-500 text-white text-[11px] leading-snug sm:text-sm font-semibold shadow-md shadow-indigo-500/25 hover:brightness-105 active:scale-[0.99] transition touch-manipulation">
+      <i class="fas fa-plus text-[10px] sm:text-sm shrink-0 opacity-95" aria-hidden="true"></i>
+      <span class="text-center">إضافة معتمد</span>
+    </button>
+  </div>
+  <div class="mb-4 flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+    <div class="relative w-full min-w-0 sm:max-w-md sm:shrink-0">
+      <i class="fas fa-search pointer-events-none absolute right-3 top-1/2 z-[1] -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="accCardsSearch"
+        autocomplete="off"
+        class="h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-4 pr-10 text-sm text-slate-800 shadow-sm placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:h-auto sm:py-2.5 lg:py-2"
+        placeholder="بحث بالاسم أو الكود…"
+        aria-label="بحث في المعتمدين"
+      />
+    </div>
+    <p class="text-[11px] leading-relaxed text-slate-500 sm:max-w-xs">
+      <i class="fas fa-arrows-alt ml-1 text-slate-400" aria-hidden="true"></i>
+      اسحب من المقبض لترتيب البطاقات — يُحفظ الترتيب في هذا المتصفح.
+    </p>
+  </div>
+  <div id="accCards" class="agencies-grid">
+    <div class="col-span-full acc-approvals-empty text-slate-400 text-center py-12 flex flex-col items-center gap-2">
+      <i class="fas fa-spinner fa-spin text-3xl text-indigo-400" aria-hidden="true"></i>
+      <span class="text-sm font-medium">جاري التحميل...</span>
+    </div>
+  </div>
+</div>
+
+<div id="accBulkModal" class="fixed inset-0 z-[10050] hidden items-center justify-center p-4 sm:p-6 md:p-8 max-lg:p-2 max-lg:items-stretch max-lg:justify-start bg-slate-900/60 backdrop-blur-sm transition-opacity" dir="rtl" data-acc-step="import">
+  <div class="acc-bulk-modal-shell bg-white rounded-2xl sm:rounded-[2rem] max-lg:rounded-xl shadow-2xl w-full flex flex-col min-h-0 relative transform transition-all overflow-hidden mx-auto">
+    
+    <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-start sm:items-center bg-white/80 backdrop-blur-md z-10 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 flex items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 shrink-0">
+          <i class="fas fa-file-import text-lg"></i>
+        </div>
+        <div>
+          <h4 class="text-base sm:text-lg font-bold text-slate-800">رفع أرصدة</h4>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">استيراد من Excel أو نص أو Google Sheets</p>
+        </div>
+      </div>
+      <button type="button" onclick="accCloseBulk()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-2 rounded-xl transition-colors shrink-0" aria-label="إغلاق"><i class="fas fa-times text-lg"></i></button>
+    </div>
+
+    <div id="accBulkStepper" class="flex items-center justify-center px-4 py-3 bg-slate-50/80 border-b border-slate-100 shrink-0 gap-2 sm:gap-4 relative z-0">
+      <div class="flex items-center gap-2">
+        <span class="acc-bulk-step-dot-1 flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-300"><i class="fas fa-file-import text-xs"></i></span>
+        <span class="acc-bulk-step-label-1 text-sm font-semibold transition-all duration-300">استيراد</span>
+      </div>
+      <div class="w-12 sm:w-16 h-px bg-slate-300"></div>
+      <div class="flex items-center gap-2">
+        <span class="acc-bulk-step-dot-2 flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-300"><i class="fas fa-list-check text-xs"></i></span>
+        <span class="acc-bulk-step-label-2 text-sm font-semibold transition-all duration-300">مراجعة</span>
+      </div>
+    </div>
+
+    <div id="accBulkModalBody" class="acc-bulk-modal-body p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 overscroll-contain bg-slate-50/30">
+      
+      <div id="accBulkSettingsWrap" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm">
+        <h5 class="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+          <i class="fas fa-sliders text-indigo-500"></i> إعدادات الاعتماد الأساسية
+        </h5>
+        <div class="max-w-xl">
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">الدورة المالية (اختياري)</label>
+          <select id="accBulkCycle" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all outline-none"><option value="">— دورة مالية —</option></select>
+        </div>
+      </div>
+
+      <div id="accBulkSourceWrap" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm transition-all duration-300">
+        <div class="flex bg-slate-100 p-1 rounded-xl mb-5" role="tablist">
+          <button type="button" class="acc-bulk-src-btn flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-500 transition-all" data-acc-source="file">ملف</button>
+          <button type="button" class="acc-bulk-src-btn flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-500 transition-all" data-acc-source="paste">لصق نص</button>
+          <button type="button" class="acc-bulk-src-btn flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-500 transition-all" data-acc-source="sheet">رابط Sheet</button>
+        </div>
+        <select id="accBulkSourceMethod" class="hidden"><option value="file" selected></option><option value="paste"></option><option value="sheet"></option></select>
+
+        <div id="accBulkPanelFile" class="acc-bulk-source-panel space-y-4">
+          <input type="file" id="accBulkFile" accept=".csv,.xlsx,.xls" class="hidden">
+          <label for="accBulkFile" id="accBulkDropzone" class="acc-bulk-dropzone flex flex-col items-center justify-center p-8 border-2 border-dashed border-indigo-200 rounded-xl bg-indigo-50/30 hover:bg-indigo-50/80 cursor-pointer transition-all group">
+            <div class="h-12 w-12 bg-white rounded-full flex items-center justify-center shadow-sm text-indigo-500 mb-3 group-hover:scale-110 transition-transform">
+              <i class="fas fa-file-excel text-xl"></i>
+            </div>
+            <span class="text-sm font-bold text-slate-700">اختر أو اسحب ملف Excel/CSV</span>
+            <span class="text-xs text-slate-500 mt-1">يجب أن يحتوي على (كود، اسم، رصيد)</span>
+            <span id="accBulkFileName" class="hidden mt-3 px-3 py-1 bg-indigo-100 text-indigo-700 text-xs rounded-full font-mono max-w-full truncate"></span>
+          </label>
+          <button type="button" onclick="accSubmitBulk()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold shadow-md shadow-indigo-200 hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5 transition-all">تحميل ومعاينة <i class="fas fa-arrow-left mr-1 text-xs opacity-80"></i></button>
+        </div>
+
+        <div id="accBulkPanelPaste" class="acc-bulk-source-panel hidden space-y-4">
+          <textarea id="accBulkPaste" rows="5" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all outline-none resize-none font-mono" placeholder="الصق بيانات الأعمدة هنا..."></textarea>
+          <button type="button" onclick="accSubmitBulkText()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold shadow-md shadow-indigo-200 hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5 transition-all">معاينة النص <i class="fas fa-arrow-left mr-1 text-xs opacity-80"></i></button>
+        </div>
+
+        <div id="accBulkPanelSheet" class="acc-bulk-source-panel hidden space-y-4">
+          <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-3 flex gap-3 text-indigo-700 text-xs">
+            <i class="fas fa-info-circle mt-0.5"></i>
+            <p>تأكد من أن رابط Google Sheet متاح للمشاهدة.</p>
+          </div>
+          <input type="url" id="accBulkSheetUrl" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none" placeholder="رابط Google Sheet">
+          <input type="text" id="accBulkSheetName" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none" placeholder="اسم الورقة (اختياري)">
+          <button type="button" onclick="accSubmitBulkSheetUrl()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold shadow-md shadow-indigo-200 hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5 transition-all">معاينة الرابط <i class="fas fa-arrow-left mr-1 text-xs opacity-80"></i></button>
+        </div>
+      </div>
+
+      <div id="accBulkStaging" class="hidden animate-fade-in mx-auto w-full flex flex-col min-h-0">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col min-h-0 overflow-visible relative">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap gap-4 justify-between items-center bg-slate-50/50">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">مراجعة البيانات</h3>
+              <p class="text-xs text-slate-500 mt-0.5">تأكد من صحة الحقول قبل الحفظ</p>
+            </div>
+            <span id="accBulkStagingBadge" class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 border border-emerald-200 shadow-sm">
+              <i class="fas fa-check-circle"></i> <span class="acc-bulk-badge-text">0</span>
+            </span>
+          </div>
+
+          <div id="accBulkReviewKindWrap" class="px-4 sm:px-5 py-3 border-b border-slate-100 bg-white">
+            <select id="accBulkReviewKind" aria-label="نوع الدين" class="w-full max-w-xl px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all outline-none">
+              <option value="debt_receivable">لنا — دين على المعتمد</option>
+              <option value="debt_payable">علينا — صندوق + مطلوب دفع</option>
+              <option value="debt_payable_no_fund">لهم — مطلوب دفع + ربح خصم (بدون صندوق رئيسي)</option>
+            </select>
+          </div>
+
+          <div id="accBulkReceivableOffsetWrap" class="hidden px-4 sm:px-5 py-3 border-b border-slate-100 bg-amber-50/60 space-y-3">
+            <p class="text-xs text-slate-600 leading-relaxed">إن وُجد «دين لنا» على أحد المعتمدين في الصفوف: تُطبَّق نفس تسوية «إضافة مبلغ» (تأجيل، أو خصم كامل/مخصص من دين لنا ضمن المبلغ).</p>
+            <div>
+              <label for="accBulkReceivableOffsetMode" class="block text-xs font-semibold text-slate-700 mb-1.5">تسوية دين لنا</label>
+              <select id="accBulkReceivableOffsetMode" class="w-full max-w-xl px-4 py-2.5 rounded-xl border border-amber-200/80 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none">
+                <option value="defer">تأجيل — لا يُخصم من دين لنا الآن</option>
+                <option value="full">خصم كامل من دين لنا ضمن المبلغ</option>
+                <option value="custom">خصم مخصص</option>
+              </select>
+            </div>
+            <div id="accBulkReceivableOffsetCustomWrap" class="hidden">
+              <label for="accBulkReceivableOffsetUsd" class="block text-xs font-semibold text-slate-700 mb-1.5">مبلغ الخصم من دين لنا (USD)</label>
+              <input type="number" id="accBulkReceivableOffsetUsd" min="0" step="0.01" class="w-full max-w-xs px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm tabular-nums" placeholder="0.00">
+            </div>
+            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="accBulkReceivableOffsetAck" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+              <span class="text-xs text-slate-700 leading-relaxed">أقر بأن خيار التسوية أعلاه صحيح لجميع صفوف هذا الاستيراد (مثل الإقرار في نافذة «إضافة مبلغ»).</span>
+            </label>
+          </div>
+          
+          <div id="accBulkStagingTable" class="w-full"></div>
+
+          <div class="acc-bulk-staging-footer shrink-0 border-t border-slate-200 bg-gradient-to-b from-slate-50/95 to-white px-4 sm:px-6 py-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl mx-auto">
+              <button type="button" onclick="accClearBulkStaging()" class="order-2 sm:order-1 px-6 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 transition-colors text-sm w-full flex items-center justify-center gap-2"><i class="fas fa-undo"></i> تراجع وإلغاء</button>
+              <button type="button" onclick="accCommitBulk()" class="order-1 sm:order-2 px-6 py-3 sm:py-2.5 rounded-xl bg-emerald-600 text-white font-bold shadow-md shadow-emerald-200 hover:bg-emerald-700 hover:shadow-lg hover:-translate-y-0.5 transition-all text-sm w-full flex items-center justify-center gap-2"><i class="fas fa-save"></i> حفظ واعتماد</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+<div id="accDeliveryModal" class="fixed inset-0 z-[10050] hidden items-center justify-center p-4 sm:p-6 md:p-8 max-lg:p-2 max-lg:items-stretch max-lg:justify-start bg-slate-900/60 backdrop-blur-sm transition-opacity" dir="rtl">
+  <div class="acc-delivery-modal-shell bg-white rounded-2xl sm:rounded-[2rem] max-lg:rounded-xl shadow-2xl w-full flex flex-col min-h-0 overflow-hidden mx-auto">
+    <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-start sm:items-center bg-white/80 backdrop-blur-md z-10 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="h-10 w-10 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shrink-0">
+          <i class="fas fa-hand-holding-dollar text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <h4 class="text-base sm:text-lg font-bold text-slate-800">تسليم معتمدين</h4>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">يُعرض «علينا» (مطلوب دفع لهم) و«لنا» و«الصافي». بعد التسليم يُصفّر «علينا» ويبقى «لنا»؛ الصافي يصبح سالباً عند وجود دين لنا فقط.</p>
+        </div>
+      </div>
+      <button type="button" onclick="accCloseDelivery()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-2 rounded-xl transition-colors shrink-0" aria-label="إغلاق"><i class="fas fa-times text-lg"></i></button>
+    </div>
+
+    <div id="accDeliveryModalBody" class="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 overscroll-contain bg-slate-50/30">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-4">
+        <label for="accDelCycle" class="block text-xs font-semibold text-slate-600 mb-2 flex items-center gap-2">
+          <i class="fas fa-calendar-day text-indigo-500"></i> دورة مالية
+        </label>
+        <select id="accDelCycle" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all outline-none">
+          <option value="">— دورة —</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2 px-1">
+        <span class="text-xs font-semibold text-slate-600">معتمدون برصيد</span>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="accDelSelectAll" class="acc-del-select-all h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked>
+          <span>تحديد الكل</span>
+        </label>
+      </div>
+      <div id="accDelList" class="space-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm"></div>
+    </div>
+
+    <div class="px-4 sm:px-6 py-4 border-t border-slate-100 bg-white sm:bg-slate-50/50 flex flex-col-reverse sm:flex-row justify-end gap-3 shrink-0">
+      <button type="button" onclick="accCloseDelivery()" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 transition-colors text-sm flex items-center justify-center gap-2">إلغاء</button>
+      <button type="button" onclick="accSubmitDelivery()" class="w-full sm:flex-1 px-8 py-3 sm:py-2.5 rounded-xl bg-emerald-600 text-white font-bold shadow-md shadow-emerald-200 hover:bg-emerald-700 hover:shadow-lg hover:-translate-y-0.5 transition-all text-sm flex items-center justify-center gap-2"><i class="fas fa-check"></i> تسليم</button>
+    </div>
+  </div>
+</div>
+
+<!-- تأكيد بنمط النظام (فوق نافذة رفع الأرصدة z-[10050]) -->
+<div id="accConfirmModal" class="fixed inset-0 z-[10060] hidden items-center justify-center p-4 sm:p-6 max-lg:p-2 bg-slate-900/60 backdrop-blur-sm" dir="rtl" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="accConfirmTitle">
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xl max-w-md w-full p-5 sm:p-6 max-lg:my-auto">
+    <div class="flex items-start gap-3 mb-5">
+      <span id="accConfirmIcon" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+        <i class="fas fa-circle-question text-lg" aria-hidden="true"></i>
+      </span>
+      <div class="min-w-0 flex-1">
+        <h4 id="accConfirmTitle" class="text-lg font-bold text-slate-900 leading-snug">تأكيد</h4>
+        <p id="accConfirmMessage" class="text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-wrap"></p>
+      </div>
+    </div>
+    <div class="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end sm:gap-3">
+      <button type="button" id="accConfirmCancel" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 font-bold hover:bg-slate-50 transition-colors text-sm">لا</button>
+      <button type="button" id="accConfirmOk" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white shadow-md transition-colors bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200/50">نعم</button>
+    </div>
+  </div>
+</div>
+
+<div id="accAddModal" class="fixed inset-0 z-[10050] hidden items-center justify-center p-4 max-lg:p-2 max-lg:items-stretch max-lg:justify-start bg-slate-900/50 backdrop-blur-[2px]" dir="rtl">
+  <div class="bg-white rounded-2xl border border-slate-100 shadow-xl p-6 max-w-md w-full max-lg:max-h-full max-lg:flex max-lg:flex-col">
+    <div class="flex items-start gap-3 mb-5">
+      <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 border border-slate-100">
+        <i class="fas fa-user-plus"></i>
+      </span>
+      <div>
+        <h4 class="text-lg font-bold text-slate-900">معتمد جديد</h4>
+        <p class="text-xs text-slate-500 mt-0.5">أدخل الاسم والكود اختيارياً</p>
+      </div>
+    </div>
+    <form id="accAddForm" class="space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">الاسم</label>
+        <input type="text" id="accName" placeholder="الاسم" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400" required>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">الكود</label>
+        <input type="text" id="accCode" placeholder="الكود" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
+      </div>
+      <div class="flex flex-col-reverse sm:flex-row gap-2 pt-2">
+        <button type="button" onclick="accCloseAdd()" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50">إلغاء</button>
+        <button type="submit" class="w-full sm:flex-1 py-3 rounded-xl bg-indigo-600 text-white font-bold shadow-sm hover:bg-indigo-700">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- من القائمة: إضافة مبلغ / تحويل — نفس نمط نافذة المكافأة (وكالات فرعية) -->
+<div id="accListAddAmountModal" class="fixed inset-0 z-[10050] hidden items-center justify-center p-4 sm:p-6 bg-slate-900/50 backdrop-blur-[3px]" dir="rtl" onclick="if(event.target===this)accCloseListAddAmountModal()">
+  <div class="relative max-h-[min(90vh,32rem)] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/15 ring-1 ring-slate-900/5" onclick="event.stopPropagation()">
+    <div class="flex items-start gap-3 border-b border-emerald-100 bg-gradient-to-l from-emerald-50/90 to-white px-5 py-4">
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-lg text-white shadow-md shadow-emerald-600/25">
+        <i class="fas fa-plus-circle" aria-hidden="true"></i>
+      </div>
+      <div class="min-w-0 flex-1 pt-0.5">
+        <h2 class="text-lg font-bold leading-tight text-slate-900">إضافة مبلغ</h2>
+        <p id="accListAddAmountModalSubtitle" class="mt-0.5 truncate text-xs text-slate-500">—</p>
+      </div>
+      <button type="button" onclick="accCloseListAddAmountModal()" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="إغلاق">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <div class="space-y-3 p-5">
+      <select id="accListAddAmountKind" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm" onchange="accListAmountKindChange()">
+        <option value="debt_receivable">لنا — دين على المعتمد (بدون صندوق)</option>
+        <option value="debt_payable">علينا — صندوق رئيسي + مطلوب دفع</option>
+        <option value="debt_payable_no_fund">لهم — مطلوب دفع + ربح خصم (بدون صندوق رئيسي)</option>
+      </select>
+      <label class="block text-[11px] font-medium text-slate-600">المبلغ</label>
+      <div class="flex overflow-hidden rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-indigo-500/25 focus-within:border-indigo-400">
+        <input type="number" id="accListAmt" step="0.01" dir="ltr" class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm focus:ring-0" placeholder="0.00">
+        <span class="acc-currency-sym flex items-center border-s border-slate-200 bg-slate-50 px-3 text-sm font-semibold tabular-nums text-slate-600" aria-hidden="true">$</span>
+      </div>
+      <div id="accListDiscountWrap" class="hidden">
+        <label id="accListDiscountLabel" class="mb-1 block text-[11px] font-medium text-slate-600">خصم %</label>
+        <input type="number" id="accListDiscountPct" step="0.1" min="0" max="100" placeholder="اتركه فارغاً إن لم يكن هناك خصم" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+      </div>
+      <label class="block text-[11px] font-medium text-slate-600">دورة مالية</label>
+      <select id="accListCycle" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">— دورة —</option></select>
+      <div class="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-stretch sm:justify-start sm:gap-3">
+        <button type="button" onclick="accListSubmitAmount()" class="inline-flex min-h-[2.75rem] w-full shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 sm:min-w-[8.5rem] sm:w-auto">تسجيل</button>
+        <button type="button" onclick="accCloseListAddAmountModal()" class="inline-flex min-h-[2.75rem] w-full shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:min-w-[8.5rem] sm:w-auto">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="accListTransferModal" class="fixed inset-0 z-[10050] hidden items-center justify-center p-4 sm:p-6 bg-slate-900/50 backdrop-blur-[3px]" dir="rtl" onclick="if(event.target===this)accCloseListTransferModal()">
+  <div class="relative max-h-[min(90vh,36rem)] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/15 ring-1 ring-slate-900/5" onclick="event.stopPropagation()">
+    <div class="flex items-start gap-3 border-b border-slate-200 bg-gradient-to-l from-slate-50 to-white px-5 py-4">
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-700 text-lg text-white shadow-md shadow-slate-900/20">
+        <i class="fas fa-right-left" aria-hidden="true"></i>
+      </div>
+      <div class="min-w-0 flex-1 pt-0.5">
+        <h2 class="text-lg font-bold leading-tight text-slate-900">تحويل</h2>
+        <p id="accListTransferModalSubtitle" class="mt-0.5 truncate text-xs text-slate-500">—</p>
+      </div>
+      <button type="button" onclick="accCloseListTransferModal()" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="إغلاق">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <div class="space-y-3 p-5">
+      <select id="accListTfType" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" onchange="accListTfTypeChange()">
+        <option value="manual">تسليم يدوي</option>
+        <option value="fund">تحويل صندوق</option>
+        <option value="company">تحويل (شركة)</option>
+        <option value="shipping">شحن</option>
+      </select>
+      <label class="block text-[11px] font-medium text-slate-600">المبلغ</label>
+      <div class="flex overflow-hidden rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-indigo-500/25 focus-within:border-indigo-400">
+        <input type="number" id="accListTfAmt" step="0.01" dir="ltr" class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm focus:ring-0" placeholder="0.00">
+        <span class="acc-currency-sym flex items-center border-s border-slate-200 bg-slate-50 px-3 text-sm font-semibold tabular-nums text-slate-600" aria-hidden="true">$</span>
+      </div>
+      <select id="accListTfFund" class="hidden w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"></select>
+      <select id="accListTfCompany" class="hidden w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"></select>
+      <div id="accListTfModeWrap" class="hidden space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+        <p class="text-[11px] font-semibold text-indigo-900">طريقة التحويل</p>
+        <label class="flex cursor-pointer items-start gap-2 rounded-lg border border-white/80 bg-white p-2.5 shadow-sm">
+          <input type="radio" name="accListTfMode" id="accListTfModePayable" value="payable" class="mt-0.5 h-4 w-4 shrink-0 text-indigo-600">
+          <span class="text-xs leading-relaxed text-slate-800"><strong class="text-slate-900">دين علينا</strong> — تسجيل التزام لصالح الكيان دون زيادة الرصيد النقدي.</span>
+        </label>
+        <label class="flex cursor-pointer items-start gap-2 rounded-lg border border-white/80 bg-white p-2.5 shadow-sm">
+          <input type="radio" name="accListTfMode" id="accListTfModeMainFund" value="main_fund" class="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" checked>
+          <span class="text-xs leading-relaxed text-slate-800"><strong class="text-slate-900">خصم من الصندوق الرئيسي</strong> — إيداع فعلي للصندوق/الشركة.</span>
+        </label>
+      </div>
+      <p id="accListTfShipHint" class="hidden rounded-lg border border-amber-100 bg-amber-50/80 px-3 py-2 text-xs text-amber-950">سجّل عملية الشحن من قسم الشحن ثم اربطها لاحقاً إن لزم.</p>
+      <div class="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-stretch sm:justify-start sm:gap-3">
+        <button type="button" onclick="accListSubmitTransfer()" class="inline-flex min-h-[2.75rem] w-full shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700 sm:min-w-[8.5rem] sm:w-auto">تنفيذ</button>
+        <button type="button" onclick="accCloseListTransferModal()" class="inline-flex min-h-[2.75rem] w-full shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:min-w-[8.5rem] sm:w-auto">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('acc-receivable-offset-modal') %>

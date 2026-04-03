@@ -1,0 +1,834 @@
+<div class="payroll-audit-page w-full min-w-0 px-3 sm:px-4 pb-24 sm:pb-10" dir="rtl">
+  <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ring-1 ring-slate-100">
+
+    <!-- مزامنة الدورة -->
+    <div class="p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-3">
+        <div class="min-w-0 flex-1">
+          <label for="payrollCycleSelect" class="mb-2 block text-sm font-medium text-slate-700">الدورة المالية</label>
+          <select id="payrollCycleSelect" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+            <option value="">— اختر الدورة —</option>
+          </select>
+        </div>
+        <button type="button" id="payrollLoadCycleBtn" onclick="payrollLoadCycle()" class="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.99] sm:w-auto sm:min-w-[11rem]">
+          <i class="fas fa-cloud-download-alt text-xs opacity-90"></i>
+          تحميل الدورة
+        </button>
+      </div>
+      <p id="payrollCycleHint" class="mt-3 hidden rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">لا توجد دورات. أنشئ دورة من قسم Sheet أولاً.</p>
+    </div>
+
+    <!-- خيارات التدقيق (يظهر بعد التحميل) -->
+    <div id="payrollOptionsSection" class="hidden border-t border-slate-200">
+      <div class="space-y-6 p-5 sm:p-6">
+
+        <div id="payrollAuditSessionBanner" class="hidden rounded-lg border border-amber-200 bg-amber-50/80 p-4">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0 flex-1">
+              <p id="payrollAuditSessionTitle" class="text-sm font-semibold text-amber-950">التدقيق نشط لهذه الدورة</p>
+              <p id="payrollAuditSessionSub" class="mt-2 text-xs leading-relaxed text-amber-900/90">يُحفظ اختيار الدورة والجدول والأعمدة في هذا الجهاز. استخدم «إغلاق التدقيق» عند الانتهاء من العمل على هذه الدورة. إذا رأيت أن الجلسة مغلقة ولم تكن قد أغلقتها، اضغط «إعادة فتح جلسة التدقيق».</p>
+            </div>
+            <div id="payrollAuditSessionActions" class="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:justify-end">
+              <button type="button" id="payrollCloseAuditBtn" onclick="payrollCloseAuditSession()" class="hidden inline-flex h-10 items-center justify-center rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white shadow-sm hover:bg-amber-700 sm:min-w-[11rem]">
+                إغلاق التدقيق
+              </button>
+              <button type="button" id="payrollReopenAuditBtn" onclick="payrollReopenAuditSession()" class="hidden inline-flex h-10 items-center justify-center rounded-lg bg-slate-700 px-3 text-xs font-semibold text-white hover:bg-slate-800 sm:min-w-[11rem]">
+                إعادة فتح الجلسة
+              </button>
+            </div>
+          </div>
+          <p id="payrollAuditSessionClosedNote" class="mt-3 hidden border-t border-amber-200/80 pt-3 text-sm font-medium text-emerald-800"><i class="fas fa-check-circle ml-1"></i> تم إغلاق جلسة التدقيق لهذه الدورة.</p>
+        </div>
+
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-3">
+          <div class="min-w-0 flex-1">
+            <label for="payrollSpreadsheetSelect" class="mb-2 block text-sm font-medium text-slate-700">جدول معلومات المستخدمين</label>
+            <select id="payrollSpreadsheetSelect" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+              <option value="">— جاري التحميل... —</option>
+            </select>
+          </div>
+          <button type="button" id="payrollAuditBtn" onclick="payrollRunAudit()" class="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.99] sm:w-auto sm:min-w-[11rem]" title="مزامنة اللقطات ثم كتابة النتائج والألوان في Google">
+            <i class="fas fa-clipboard-check text-xs opacity-90"></i>
+            تدقيق
+          </button>
+        </div>
+
+        <div id="payrollCycleColumnsBlock" class="space-y-3">
+          <p class="text-xs font-medium text-slate-500">أعمدة الدورة (الإدارة والوكيل)</p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="min-w-0">
+              <label for="payrollCycleMgmtUserIdCol" class="mb-2 block text-xs text-slate-600">رقم المستخدم — الإدارة</label>
+              <select id="payrollCycleMgmtUserIdCol" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+                <option value="A">A</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label for="payrollCycleAgentUserIdCol" class="mb-2 block text-xs text-slate-600">رقم المستخدم — الوكيل</label>
+              <select id="payrollCycleAgentUserIdCol" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+                <option value="A">A</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label for="payrollCycleAgentSalaryCol" class="mb-2 block text-xs text-slate-600">الراتب — الوكيل</label>
+              <select id="payrollCycleAgentSalaryCol" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+                <option value="D">D</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="payrollUserInfoColumnsBlock" class="space-y-3 border-t border-slate-100 pt-6">
+          <p class="text-xs font-medium text-slate-500">ورقة وجدول معلومات المستخدمين</p>
+          <div class="min-w-0">
+            <label for="payrollUserInfoSheetSelect" class="mb-2 block text-xs text-slate-600">الورقة</label>
+            <select id="payrollUserInfoSheetSelect" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+              <option value="">أول ورقة</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="min-w-0">
+              <label for="payrollUserInfoUserIdCol" class="mb-2 block text-xs text-slate-600">رقم المستخدم</label>
+              <select id="payrollUserInfoUserIdCol" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+                <option value="C">C</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label for="payrollUserInfoTitleCol" class="mb-2 block text-xs text-slate-600">اسم الورقة</label>
+              <select id="payrollUserInfoTitleCol" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+                <option value="D">D</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label for="payrollUserInfoSalaryCol" class="mb-2 block text-xs text-slate-600">كتابة الراتب</label>
+              <select id="payrollUserInfoSalaryCol" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+                <option value="L">L</option>
+              </select>
+            </div>
+            <div class="min-w-0 col-span-2 sm:col-span-1">
+              <label for="payrollUserInfoStatusCol" class="mb-2 block text-xs text-slate-600">الحالة (محاذي)</label>
+              <select id="payrollUserInfoStatusCol" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-slate-50/50 px-2 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+                <option value="">تلقائي (العمود التالي)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- إعدادات التدقيق -->
+    <div class="border-t border-slate-200 p-5 sm:p-6">
+      <p class="mb-4 text-xs font-medium text-slate-500">الخصم والألوان</p>
+      <div class="space-y-4">
+        <div>
+          <label for="payrollDiscountRate" class="mb-2 block text-sm font-medium text-slate-700">نسبة الخصم (%)</label>
+          <input type="number" id="payrollDiscountRate" min="0" max="100" step="0.01" value="0"
+            class="w-full max-w-xs min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="payrollAgentColor" class="mb-2 block text-sm font-medium text-slate-700">لون الوكيل</label>
+            <div class="flex items-center gap-2">
+              <input type="color" id="payrollAgentColor" value="#3b82f6" class="h-10 w-10 shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+              <input type="text" id="payrollAgentColorText" value="#3b82f6" maxlength="7" dir="ltr" class="min-h-[44px] min-w-0 flex-1 rounded-lg border border-slate-300 px-2 font-mono text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+            </div>
+          </div>
+          <div>
+            <label for="payrollMgmtColor" class="mb-2 block text-sm font-medium text-slate-700">لون الإدارة</label>
+            <div class="flex items-center gap-2">
+              <input type="color" id="payrollMgmtColor" value="#10b981" class="h-10 w-10 shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+              <input type="text" id="payrollMgmtColorText" value="#10b981" maxlength="7" dir="ltr" class="min-h-[44px] min-w-0 flex-1 rounded-lg border border-slate-300 px-2 font-mono text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30">
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="payrollSaveSettings()" class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 sm:w-auto sm:min-w-[11rem]">
+          <i class="fas fa-save text-xs text-slate-500"></i>
+          حفظ الإعدادات
+        </button>
+      </div>
+    </div>
+
+    <!-- النتائج -->
+    <div id="payrollResultsSection" class="hidden border-t border-slate-200">
+      <div class="border-b border-slate-100 bg-slate-50 px-5 py-3 sm:px-6">
+        <span class="text-sm font-semibold text-slate-800">نتيجة التدقيق</span>
+      </div>
+      <div class="max-h-96 overflow-y-auto overscroll-contain p-5 sm:p-6">
+        <div id="payrollResultsContent" class="break-words text-sm leading-relaxed text-slate-600">
+          سيظهر هنا نتيجة التدقيق بعد التنفيذ.
+        </div>
+      </div>
+    </div>
+  </article>
+</div>
+
+<script>
+var PAYROLL_DRAFT_KEY = 'payrollAuditDraftV1';
+
+function payrollMarkAuditRun(cycleId) {
+  try {
+    localStorage.setItem('payroll_audit_has_run_' + cycleId, '1');
+  } catch (_) {}
+}
+
+function payrollAuditBtnHtml() {
+  return '<i class="fas fa-clipboard-check"></i> تدقيق';
+}
+
+function payrollSetSelectValue(elId, val) {
+  if (val == null || val === '') return;
+  var el = document.getElementById(elId);
+  if (!el) return;
+  var s = String(val);
+  for (var i = 0; i < el.options.length; i++) {
+    if (el.options[i].value === s) {
+      el.selectedIndex = i;
+      return;
+    }
+  }
+}
+
+function payrollSaveDraft() {
+  var csel = document.getElementById('payrollCycleSelect');
+  if (!csel || !csel.value) return;
+  var ss = document.getElementById('payrollSpreadsheetSelect');
+  var draft = {
+    cycleId: csel.value,
+    spreadsheetId: (ss && ss.value) || '',
+    userInfoSheetName: (document.getElementById('payrollUserInfoSheetSelect') && document.getElementById('payrollUserInfoSheetSelect').value) || '',
+    userInfoUserIdCol: (document.getElementById('payrollUserInfoUserIdCol') && document.getElementById('payrollUserInfoUserIdCol').value) || '',
+    userInfoTitleCol: (document.getElementById('payrollUserInfoTitleCol') && document.getElementById('payrollUserInfoTitleCol').value) || '',
+    userInfoSalaryCol: (document.getElementById('payrollUserInfoSalaryCol') && document.getElementById('payrollUserInfoSalaryCol').value) || '',
+    userInfoStatusCol: (document.getElementById('payrollUserInfoStatusCol') && document.getElementById('payrollUserInfoStatusCol').value) || '',
+    cycleMgmtUserIdCol: (document.getElementById('payrollCycleMgmtUserIdCol') && document.getElementById('payrollCycleMgmtUserIdCol').value) || '',
+    cycleAgentUserIdCol: (document.getElementById('payrollCycleAgentUserIdCol') && document.getElementById('payrollCycleAgentUserIdCol').value) || '',
+    cycleAgentSalaryCol: (document.getElementById('payrollCycleAgentSalaryCol') && document.getElementById('payrollCycleAgentSalaryCol').value) || '',
+    discountRate: document.getElementById('payrollDiscountRate') ? document.getElementById('payrollDiscountRate').value : '0',
+    agentColor: document.getElementById('payrollAgentColor') ? document.getElementById('payrollAgentColor').value : '#3b82f6',
+    managementColor: document.getElementById('payrollMgmtColor') ? document.getElementById('payrollMgmtColor').value : '#10b981'
+  };
+  try {
+    localStorage.setItem(PAYROLL_DRAFT_KEY, JSON.stringify(draft));
+    if (typeof window.updatePayrollDraftNavBadge === 'function') window.updatePayrollDraftNavBadge();
+  } catch (_) {}
+}
+
+async function payrollRestoreDraft() {
+  var raw;
+  try { raw = localStorage.getItem(PAYROLL_DRAFT_KEY); } catch (_) { return; }
+  if (!raw) return;
+  var draft;
+  try { draft = JSON.parse(raw); } catch (_) { return; }
+  if (!draft || !draft.cycleId) return;
+
+  var csel = document.getElementById('payrollCycleSelect');
+  if (!csel) return;
+  var cycleStr = String(draft.cycleId);
+  var found = false;
+  for (var j = 0; j < csel.options.length; j++) {
+    if (csel.options[j].value === cycleStr) { found = true; break; }
+  }
+  if (!found) return;
+  csel.value = cycleStr;
+
+  var optionsSection = document.getElementById('payrollOptionsSection');
+  if (optionsSection) optionsSection.classList.remove('hidden');
+
+  await payrollLoadSpreadsheetsList();
+  var ss = document.getElementById('payrollSpreadsheetSelect');
+  if (ss && draft.spreadsheetId) {
+    ss.value = draft.spreadsheetId;
+    await payrollLoadUserInfoSheetsAndColumns(draft.spreadsheetId, draft.userInfoSheetName || null);
+    payrollSetSelectValue('payrollUserInfoSheetSelect', draft.userInfoSheetName);
+  }
+
+  await payrollLoadCycleColumns(cycleStr);
+
+  payrollSetSelectValue('payrollUserInfoUserIdCol', draft.userInfoUserIdCol);
+  payrollSetSelectValue('payrollUserInfoTitleCol', draft.userInfoTitleCol);
+  payrollSetSelectValue('payrollUserInfoSalaryCol', draft.userInfoSalaryCol);
+  payrollSetSelectValue('payrollUserInfoStatusCol', draft.userInfoStatusCol);
+  payrollSetSelectValue('payrollCycleMgmtUserIdCol', draft.cycleMgmtUserIdCol);
+  payrollSetSelectValue('payrollCycleAgentUserIdCol', draft.cycleAgentUserIdCol);
+  payrollSetSelectValue('payrollCycleAgentSalaryCol', draft.cycleAgentSalaryCol);
+
+  if (draft.discountRate != null && document.getElementById('payrollDiscountRate')) {
+    document.getElementById('payrollDiscountRate').value = draft.discountRate;
+  }
+  if (draft.agentColor && document.getElementById('payrollAgentColor')) {
+    document.getElementById('payrollAgentColor').value = draft.agentColor;
+    if (document.getElementById('payrollAgentColorText')) document.getElementById('payrollAgentColorText').value = draft.agentColor;
+  }
+  if (draft.managementColor && document.getElementById('payrollMgmtColor')) {
+    document.getElementById('payrollMgmtColor').value = draft.managementColor;
+    if (document.getElementById('payrollMgmtColorText')) document.getElementById('payrollMgmtColorText').value = draft.managementColor;
+  }
+  if (typeof window.updatePayrollDraftNavBadge === 'function') window.updatePayrollDraftNavBadge();
+}
+
+function payrollWireDraftSave() {
+  var ids = [
+    'payrollSpreadsheetSelect', 'payrollUserInfoSheetSelect',
+    'payrollUserInfoUserIdCol', 'payrollUserInfoTitleCol', 'payrollUserInfoSalaryCol', 'payrollUserInfoStatusCol',
+    'payrollCycleMgmtUserIdCol', 'payrollCycleAgentUserIdCol', 'payrollCycleAgentSalaryCol'
+  ];
+  ids.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', payrollSaveDraft);
+  });
+  var dr = document.getElementById('payrollDiscountRate');
+  if (dr) dr.addEventListener('input', payrollSaveDraft);
+  ['payrollAgentColor', 'payrollMgmtColor', 'payrollAgentColorText', 'payrollMgmtColorText'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', payrollSaveDraft);
+  });
+}
+
+function syncPayrollAgentColor() {
+  var color = document.getElementById('payrollAgentColor');
+  var text = document.getElementById('payrollAgentColorText');
+  if (color && text) { color.value = text.value; text.value = color.value; }
+}
+function syncPayrollAgentColorFromPicker() {
+  var color = document.getElementById('payrollAgentColor');
+  var text = document.getElementById('payrollAgentColorText');
+  if (color && text) text.value = color.value;
+}
+function syncPayrollMgmtColor() {
+  var color = document.getElementById('payrollMgmtColor');
+  var text = document.getElementById('payrollMgmtColorText');
+  if (color && text) { color.value = text.value; text.value = color.value; }
+}
+function syncPayrollMgmtColorFromPicker() {
+  var color = document.getElementById('payrollMgmtColor');
+  var text = document.getElementById('payrollMgmtColorText');
+  if (color && text) text.value = color.value;
+}
+
+document.getElementById('payrollAgentColor').addEventListener('input', syncPayrollAgentColorFromPicker);
+document.getElementById('payrollAgentColorText').addEventListener('input', syncPayrollAgentColor);
+document.getElementById('payrollMgmtColor').addEventListener('input', syncPayrollMgmtColorFromPicker);
+document.getElementById('payrollMgmtColorText').addEventListener('input', syncPayrollMgmtColor);
+
+async function payrollRefreshAuditSession() {
+  var sel = document.getElementById('payrollCycleSelect');
+  var optionsSection = document.getElementById('payrollOptionsSection');
+  var banner = document.getElementById('payrollAuditSessionBanner');
+  var btn = document.getElementById('payrollCloseAuditBtn');
+  var reopenBtn = document.getElementById('payrollReopenAuditBtn');
+  var closedNote = document.getElementById('payrollAuditSessionClosedNote');
+  var titleEl = document.getElementById('payrollAuditSessionTitle');
+  var subEl = document.getElementById('payrollAuditSessionSub');
+  var subOpen = 'يُحفظ اختيار الدورة والجدول والأعمدة في هذا الجهاز. استخدم «إغلاق التدقيق» عند الانتهاء من العمل على هذه الدورة.';
+  if (!banner || !sel || !sel.value) {
+    if (banner) banner.classList.add('hidden');
+    return;
+  }
+  if (optionsSection && optionsSection.classList.contains('hidden')) {
+    if (banner) banner.classList.add('hidden');
+    return;
+  }
+  banner.classList.remove('hidden');
+  try {
+    var res = await fetch('/api/sheet/cycle/' + encodeURIComponent(sel.value) + '/audit-session', { credentials: 'same-origin' });
+    var data = await res.json();
+    if (!data.success) {
+      if (titleEl) titleEl.textContent = 'جلسة التدقيق';
+      if (subEl) subEl.textContent = 'تعذّر تحميل حالة الجلسة من السيرفر. تحقق من الاتصال أو أعد تحميل الصفحة.';
+      if (btn) btn.classList.remove('hidden');
+      if (reopenBtn) reopenBtn.classList.add('hidden');
+      if (closedNote) closedNote.classList.add('hidden');
+      return;
+    }
+    if (data.closed) {
+      if (btn) btn.classList.add('hidden');
+      if (reopenBtn) reopenBtn.classList.remove('hidden');
+      if (closedNote) closedNote.classList.remove('hidden');
+      if (titleEl) titleEl.textContent = 'تم إغلاق التدقيق';
+      if (subEl) subEl.textContent = 'هذه الدورة مُعلَّمة كمغلقة في النظام. يمكنك إعادة فتح الجلسة للمتابعة، أو متابعة العمل بدون تغيير الحالة.';
+    } else {
+      if (btn) btn.classList.remove('hidden');
+      if (reopenBtn) reopenBtn.classList.add('hidden');
+      if (closedNote) closedNote.classList.add('hidden');
+      if (titleEl) titleEl.textContent = 'التدقيق نشط لهذه الدورة';
+      if (subEl) subEl.textContent = subOpen;
+    }
+  } catch (_) {
+    if (titleEl) titleEl.textContent = 'جلسة التدقيق';
+    if (subEl) subEl.textContent = 'تعذّر الاتصال بالسيرفر لتحديث حالة الجلسة. الشريط يبقى ظاهراً — أعد المحاولة بعد قليل.';
+    if (btn) btn.classList.remove('hidden');
+    if (reopenBtn) reopenBtn.classList.add('hidden');
+    if (closedNote) closedNote.classList.add('hidden');
+  }
+}
+
+async function payrollCloseAuditSession() {
+  var sel = document.getElementById('payrollCycleSelect');
+  if (!sel || !sel.value) {
+    if (typeof showToast === 'function') showToast('اختر الدورة أولاً', 'error');
+    return;
+  }
+  var btn = document.getElementById('payrollCloseAuditBtn');
+  if (btn) { btn.disabled = true; }
+  try {
+    var res = await fetch('/api/sheet/cycle/' + encodeURIComponent(sel.value) + '/close-audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin'
+    });
+    var data = await res.json();
+    if (data.success) {
+      if (typeof showToast === 'function') showToast('تم إغلاق جلسة التدقيق', 'success');
+      await payrollRefreshAuditSession();
+    } else {
+      if (typeof showToast === 'function') showToast(data.message || 'فشل', 'error');
+    }
+  } catch (_) {
+    if (typeof showToast === 'function') showToast('خطأ في الاتصال', 'error');
+  }
+  if (btn) { btn.disabled = false; }
+}
+
+async function payrollReopenAuditSession() {
+  var sel = document.getElementById('payrollCycleSelect');
+  if (!sel || !sel.value) {
+    if (typeof showToast === 'function') showToast('اختر الدورة أولاً', 'error');
+    return;
+  }
+  var btn = document.getElementById('payrollReopenAuditBtn');
+  if (btn) { btn.disabled = true; }
+  try {
+    var res = await fetch('/api/sheet/cycle/' + encodeURIComponent(sel.value) + '/reopen-audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin'
+    });
+    var data = await res.json();
+    if (data.success) {
+      if (typeof showToast === 'function') showToast('تم إعادة فتح جلسة التدقيق', 'success');
+      await payrollRefreshAuditSession();
+    } else {
+      if (typeof showToast === 'function') showToast(data.message || 'فشل', 'error');
+    }
+  } catch (_) {
+    if (typeof showToast === 'function') showToast('خطأ في الاتصال', 'error');
+  }
+  if (btn) { btn.disabled = false; }
+}
+
+async function payrollLoadCycles() {
+  var sel = document.getElementById('payrollCycleSelect');
+  var hint = document.getElementById('payrollCycleHint');
+  if (!sel) return;
+  try {
+    var res = await fetch('/api/sheet/cycles');
+    var data = await res.json();
+    if (!data.success || !data.cycles || data.cycles.length === 0) {
+      sel.innerHTML = '<option value="">— لا توجد دورات —</option>';
+      if (hint) hint.classList.remove('hidden');
+      return;
+    }
+    if (hint) hint.classList.add('hidden');
+    sel.innerHTML = '<option value="">— اختر الدورة —</option>' + data.cycles.map(function(c) {
+      return '<option value="' + c.id + '">' + (c.name || 'دورة #' + c.id) + '</option>';
+    }).join('');
+    if (data.cycles[0] && data.cycles[0].id) {
+      sel.value = String(data.cycles[0].id);
+    }
+  } catch (_) {
+    sel.innerHTML = '<option value="">— خطأ في التحميل —</option>';
+    if (hint) hint.classList.remove('hidden');
+  }
+}
+
+function columnLetter(i) {
+    var s = '';
+    var n = i + 1;
+    while (n > 0) {
+      var r = (n - 1) % 26;
+      s = String.fromCharCode(65 + r) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s || 'A';
+  }
+
+  async function payrollLoadCycle() {
+  var sel = document.getElementById('payrollCycleSelect');
+  var optionsSection = document.getElementById('payrollOptionsSection');
+  if (!sel || !sel.value) {
+    if (typeof showToast === 'function') showToast('اختر دورة مالية أولاً', 'error');
+    return;
+  }
+  if (optionsSection) optionsSection.classList.remove('hidden');
+  payrollLoadSpreadsheetsList();
+  var cycleId = sel.value;
+  var btn = document.getElementById('payrollLoadCycleBtn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل والمزامنة...'; }
+  try {
+    var syncRes = await fetch('/api/sheet/cycles/' + cycleId + '/sync', { method: 'POST' });
+    var syncData = await syncRes.json();
+    if (syncData.success && syncData.detail && typeof showToast === 'function') {
+      showToast(syncData.message + ' — ' + syncData.detail, 'success');
+    } else if (!syncData.success && syncData.message && syncData.message.indexOf('غير مرتبطة') === -1) {
+      if (typeof showToast === 'function') showToast(syncData.message, 'warning');
+    }
+    await payrollLoadCycleColumns(cycleId);
+    await payrollRefreshAuditSession();
+  } catch (_) {}
+  if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> تحميل الدورة'; }
+  if (typeof showToast === 'function') showToast('تم تحميل الدورة. اختر جدول البيانات وحدد الأعمدة ثم انقر تدقيق.', 'success');
+  payrollSaveDraft();
+}
+
+  async function payrollLoadCycleColumns(cycleId) {
+  if (!cycleId) return;
+  var res = await fetch('/api/sheet/cycles/' + cycleId + '/structure');
+  var data = await res.json();
+  if (!data.success) return;
+  var mgmtSel = document.getElementById('payrollCycleMgmtUserIdCol');
+  var agentSel = document.getElementById('payrollCycleAgentUserIdCol');
+  var salarySel = document.getElementById('payrollCycleAgentSalaryCol');
+  var mgmtCols = data.managementColumns || 26;
+  var agentCols = data.agentColumns || 26;
+  var maxCols = Math.max(mgmtCols, agentCols, 26);
+  var fallbackOpts = '';
+  for (var i = 0; i < maxCols; i++) fallbackOpts += '<option value="' + columnLetter(i) + '">' + columnLetter(i) + '</option>';
+  if (mgmtSel) { mgmtSel.innerHTML = fallbackOpts; mgmtSel.value = 'A'; }
+  if (agentSel) { agentSel.innerHTML = fallbackOpts; agentSel.value = 'A'; }
+  if (salarySel) { salarySel.innerHTML = fallbackOpts; salarySel.value = 'D'; }
+  var fillFromColumns = function(sel, columns, defaultLetter) {
+    if (!sel || !columns || !columns.length) return;
+    var opts = columns.map(function(c) {
+      var label = c.header ? (c.letter + ' - ' + c.header) : c.letter;
+      return '<option value="' + c.letter + '">' + label + '</option>';
+    }).join('');
+    sel.innerHTML = opts;
+    if (columns.some(function(c) { return c.letter === defaultLetter; })) sel.value = defaultLetter;
+    else if (columns[0]) sel.value = columns[0].letter;
+  };
+  if (data.managementSpreadsheetId) {
+    var mgmtColRes = await fetch('/api/sheet/spreadsheet-columns?spreadsheetId=' + encodeURIComponent(data.managementSpreadsheetId) + (data.managementSheetName ? '&sheetName=' + encodeURIComponent(data.managementSheetName) : ''));
+    var mgmtColData = await mgmtColRes.json();
+    if (mgmtColData.success && mgmtColData.columns && mgmtColData.columns.length) {
+      fillFromColumns(mgmtSel, mgmtColData.columns, 'A');
+    }
+  }
+  if (data.agentSpreadsheetId) {
+    var agentColRes = await fetch('/api/sheet/spreadsheet-columns?spreadsheetId=' + encodeURIComponent(data.agentSpreadsheetId) + (data.agentSheetName ? '&sheetName=' + encodeURIComponent(data.agentSheetName) : ''));
+    var agentColData = await agentColRes.json();
+    if (agentColData.success && agentColData.columns && agentColData.columns.length) {
+      fillFromColumns(agentSel, agentColData.columns, 'A');
+      fillFromColumns(salarySel, agentColData.columns, 'D');
+    }
+  }
+}
+
+async function payrollLoadSpreadsheetsList() {
+  var sel = document.getElementById('payrollSpreadsheetSelect');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— جاري التحميل... —</option>';
+  try {
+    var res = await fetch('/api/sheet/spreadsheets-list');
+    var data = await res.json();
+    if (!data.success) {
+      sel.innerHTML = '<option value="">' + (data.message || 'لم يتم الربط بـ Google') + '</option>';
+      return;
+    }
+    var list = data.spreadsheets || [];
+    sel.innerHTML = '<option value="">— اختر الجدول —</option>' + list.map(function(f) {
+      return '<option value="' + (f.id || '').replace(/"/g, '&quot;') + '">' + (f.name || f.id) + '</option>';
+    }).join('');
+  } catch (_) {
+    sel.innerHTML = '<option value="">خطأ في التحميل</option>';
+  }
+}
+
+  async function payrollLoadUserInfoSheetsAndColumns(spreadsheetId, sheetName) {
+    var sheetSel = document.getElementById('payrollUserInfoSheetSelect');
+    var userIdCol = document.getElementById('payrollUserInfoUserIdCol');
+    var titleCol = document.getElementById('payrollUserInfoTitleCol');
+    var salaryCol = document.getElementById('payrollUserInfoSalaryCol');
+    var statusCol = document.getElementById('payrollUserInfoStatusCol');
+    if (!spreadsheetId || !userIdCol || !titleCol || !salaryCol) return;
+    if (sheetSel) sheetSel.innerHTML = '<option value="">أول ورقة</option>';
+    if (statusCol) statusCol.innerHTML = '<option value="">تلقائي (العمود التالي)</option>';
+    try {
+      var sheetsRes = await fetch('/api/sheet/spreadsheet-sheets?spreadsheetId=' + encodeURIComponent(spreadsheetId));
+      var sheetsData = await sheetsRes.json();
+      if (sheetsData.success && sheetsData.sheets && sheetsData.sheets.length) {
+        if (sheetSel) {
+          sheetSel.innerHTML = '<option value="">أول ورقة</option>' + sheetsData.sheets.map(function(s) {
+            return '<option value="' + (s.title || '').replace(/"/g, '&quot;') + '">' + (s.title || s.id) + '</option>';
+          }).join('');
+        }
+      }
+      var colRes = await fetch('/api/sheet/spreadsheet-columns?spreadsheetId=' + encodeURIComponent(spreadsheetId) + (sheetName ? '&sheetName=' + encodeURIComponent(sheetName) : ''));
+      var colData = await colRes.json();
+      if (colData.success && colData.columns && colData.columns.length) {
+        var opts = colData.columns.map(function(c) {
+          var label = c.header ? (c.letter + ' - ' + c.header) : c.letter;
+          return '<option value="' + c.letter + '">' + label + '</option>';
+        }).join('');
+        userIdCol.innerHTML = opts;
+        titleCol.innerHTML = opts;
+        salaryCol.innerHTML = opts;
+        if (statusCol) statusCol.innerHTML = '<option value="">تلقائي (العمود التالي)</option>' + opts;
+        if (colData.columns.some(function(c) { return c.letter === 'C'; })) userIdCol.value = 'C';
+        if (colData.columns.some(function(c) { return c.letter === 'D'; })) titleCol.value = 'D';
+        if (colData.columns.some(function(c) { return c.letter === 'L'; })) salaryCol.value = 'L';
+      }
+    } catch (_) {}
+  }
+
+  (function initPayrollSpreadsheetChange() {
+    var sel = document.getElementById('payrollSpreadsheetSelect');
+    var sheetSel = document.getElementById('payrollUserInfoSheetSelect');
+    if (sel) sel.addEventListener('change', function() {
+      var id = (sel.value || '').trim();
+      if (id) payrollLoadUserInfoSheetsAndColumns(id, null);
+    });
+    if (sheetSel) sheetSel.addEventListener('change', function() {
+      var ssId = (document.getElementById('payrollSpreadsheetSelect').value || '').trim();
+      if (ssId) payrollLoadUserInfoSheetsAndColumns(ssId, sheetSel.value || null);
+    });
+  })();
+
+function payrollBuildResultHtml(data) {
+  var s = data.summary || {};
+  var msg = data.message || 'تم';
+  if (data.cycleSynced && msg.indexOf('تمت مزامنة جداول الدورة') === -1) {
+    msg = 'تمت مزامنة جداول الدورة من Google ثم ' + msg;
+  }
+  var html = '';
+  if (data.localOnly) {
+    html += '<p class="text-xs text-slate-500 mb-2"><i class="fas fa-server ml-1"></i> تدقيق على السيرفر فقط — لم تُكتب أي بيانات على Google.</p>';
+  }
+  html += '<p class="font-semibold ' + (data.applied ? 'text-emerald-700' : 'text-amber-700') + ' mb-2">' + msg + '</p>';
+  if (data.agencySync && data.agencySync.success && data.agencySync.agenciesCount > 0) {
+    html += '<p class="text-slate-600 mb-2"><i class="fas fa-check text-emerald-600 ml-1"></i> مزامنة الوكلات الفرعية: ' + data.agencySync.usersCount + ' مستخدم من ' + data.agencySync.agenciesCount + ' وكالة</p>';
+  } else if (data.agencySync && !data.agencySync.success && data.agencySync.error) {
+    html += '<p class="text-amber-600 mb-2"><i class="fas fa-exclamation-triangle ml-1"></i> مزامنة الوكلات الفرعية: ' + (data.agencySync.error || 'فشل') + '</p>';
+  }
+  html += '<ul class="space-y-1 text-slate-600 mb-3">';
+  html += '<li>إجمالي الصفوف: <strong>' + (s.total || 0) + '</strong></li>';
+  html += '<li>سحب وكالة: <strong>' + (s.agent || 0) + '</strong></li>';
+  html += '<li>سحب إدارة: <strong>' + (s.management || 0) + '</strong></li>';
+  html += '<li>غير موجود: <strong>' + (s.notFound || 0) + '</strong></li></ul>';
+  if (data.diagnostic) {
+    var d = data.diagnostic;
+    html += '<div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm space-y-2">';
+    html += '<p class="font-semibold text-amber-800">تشخيص عند عدم التطابق:</p>';
+    html += '<ul class="text-slate-700 space-y-1">';
+    html += '<li>عدد الأرقام الفريدة في <strong>جدول معلومات المستخدمين</strong>: ' + (d.userInfoUniqueCount != null ? d.userInfoUniqueCount : '—') + '</li>';
+    html += '<li>عدد الأرقام الفريدة في <strong>جدول الإدارة</strong> (الدورة): ' + (d.managementUniqueCount != null ? d.managementUniqueCount : '—') + '</li>';
+    html += '<li>عدد الأرقام الفريدة في <strong>جدول الوكيل</strong> (الدورة): ' + (d.agentUniqueCount != null ? d.agentUniqueCount : '—') + '</li>';
+    html += '</ul>';
+    if (d.managementUniqueCount === 0 && d.agentUniqueCount === 0) {
+      html += '<p class="text-amber-700 font-medium mt-2">عمودا الإدارة والوكيل لا يقرآن أرقاماً — غيّر «عمود رقم المستخدم - الإدارة» و«عمود رقم المستخدم - الوكيل» إلى العمود الذي فيه رقم المستخدم فعلياً (B, C, D...).</p>';
+    } else if (d.managementUniqueCount === 0) {
+      html += '<p class="text-amber-700 font-medium mt-2"><strong>المشكلة من جدول الإدارة:</strong> لم يُقرأ أي رقم من ورقة الإدارة (العدد 0). غيّر «عمود رقم المستخدم - الإدارة» إلى العمود الذي فيه رقم المستخدم فعلياً في ورقة الإدارة (جرّب B ثم C ثم D…). الوكيل يقرأ بشكل صحيح.</p>';
+    } else if (d.agentUniqueCount === 0) {
+      html += '<p class="text-amber-700 font-medium mt-2"><strong>المشكلة من جدول الوكيل:</strong> لم يُقرأ أي رقم من ورقة الوكيل. غيّر «عمود رقم المستخدم - الوكيل» إلى العمود الصحيح (B, C, D…).</p>';
+    }
+    if (d.sampleCheck && d.sampleCheck.length) {
+      html += '<p class="font-medium text-slate-700 mt-2">تحقق من أول 5 أرقام من جدول المستخدمين:</p><ul class="space-y-0.5">';
+      d.sampleCheck.forEach(function(sc) {
+        html += '<li><code>' + sc.userId + '</code>: في الإدارة ' + (sc.inMgmt ? 'نعم' : 'لا') + '، في الوكيل ' + (sc.inAgent ? 'نعم' : 'لا') + '</li>';
+      });
+      html += '</ul>';
+    }
+    html += '</div>';
+  }
+  if (data.sampleUserIds && data.sampleUserIds.length) {
+    html += '<div class="mt-3 p-3 bg-slate-50 rounded-xl text-sm space-y-2">';
+    html += '<p class="font-medium text-slate-700">عينة أرقام للمقارنة (للمراجعة عند عدم التطابق):</p>';
+    html += '<p class="text-slate-600"><span class="font-medium">عمود المستخدم في جدول معلومات المستخدمين:</span> <code class="bg-white px-1 rounded">' + (data.sampleUserIds.slice(0, 10).join(', ')) + (data.sampleUserIds.length > 10 ? '...' : '') + '</code></p>';
+    if (data.sampleMgmtIds && data.sampleMgmtIds.length) {
+      html += '<p class="text-slate-600"><span class="font-medium">عمود المستخدم في جدول الإدارة (الدورة):</span> <code class="bg-white px-1 rounded">' + (data.sampleMgmtIds.slice(0, 10).join(', ')) + (data.sampleMgmtIds.length > 10 ? '...' : '') + '</code></p>';
+    }
+    if (data.sampleAgentIds && data.sampleAgentIds.length) {
+      html += '<p class="text-slate-600"><span class="font-medium">عمود المستخدم في جدول الوكيل (الدورة):</span> <code class="bg-white px-1 rounded">' + (data.sampleAgentIds.slice(0, 10).join(', ')) + (data.sampleAgentIds.length > 10 ? '...' : '') + '</code></p>';
+    }
+    html += '</div>';
+  }
+  if (data.spreadsheetUrl) {
+    html += '<p class="text-sm mt-3"><a href="' + data.spreadsheetUrl + '" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">فتح جدول معلومات المستخدمين في Google ←</a></p>';
+  }
+  return html;
+}
+
+async function payrollSyncForAudit() {
+  var cycleId = document.getElementById('payrollCycleSelect').value;
+  var spreadsheetId = (document.getElementById('payrollSpreadsheetSelect').value || '').trim();
+  var userInfoSheetName = (document.getElementById('payrollUserInfoSheetSelect') && document.getElementById('payrollUserInfoSheetSelect').value) || '';
+  if (!cycleId || !spreadsheetId) {
+    if (typeof showToast === 'function') showToast('اختر الدورة وجدول معلومات المستخدمين أولاً', 'error');
+    return false;
+  }
+  try {
+    var res = await fetch('/api/sheet/cycles/' + cycleId + '/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userInfoSpreadsheetId: spreadsheetId,
+        userInfoSheetName: userInfoSheetName || undefined
+      })
+    });
+    var data = await res.json();
+    if (data.success) {
+      var t = data.message || 'تم';
+      if (data.detail) t += ' — ' + data.detail;
+      if (typeof showToast === 'function') showToast(t, 'success');
+      return true;
+    }
+    if (typeof showToast === 'function') showToast(data.message || 'فشل المزامنة', 'error');
+    return false;
+  } catch (_) {
+    if (typeof showToast === 'function') showToast('خطأ في الاتصال', 'error');
+    return false;
+  }
+}
+
+async function payrollExecute(fromRunAudit) {
+  var cycleId = document.getElementById('payrollCycleSelect').value;
+  var spreadsheetId = (document.getElementById('payrollSpreadsheetSelect').value || '').trim();
+  if (!cycleId || !spreadsheetId) {
+    if (typeof showToast === 'function') showToast('اختر الدورة المالية وجدول البيانات أولاً', 'error');
+    return;
+  }
+  var btn = document.getElementById('payrollAuditBtn');
+  if (!fromRunAudit && btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التطبيق...';
+  }
+  var discountRateRaw = (document.getElementById('payrollDiscountRate') && document.getElementById('payrollDiscountRate').value || '').trim();
+  var agentColor = document.getElementById('payrollAgentColor').value;
+  var managementColor = document.getElementById('payrollMgmtColor').value;
+  var userInfoSheetName = (document.getElementById('payrollUserInfoSheetSelect') && document.getElementById('payrollUserInfoSheetSelect').value) || '';
+  var userInfoUserIdCol = (document.getElementById('payrollUserInfoUserIdCol') && document.getElementById('payrollUserInfoUserIdCol').value) || 'C';
+  var userInfoTitleCol = (document.getElementById('payrollUserInfoTitleCol') && document.getElementById('payrollUserInfoTitleCol').value) || 'D';
+  var userInfoSalaryCol = (document.getElementById('payrollUserInfoSalaryCol') && document.getElementById('payrollUserInfoSalaryCol').value) || 'L';
+  var userInfoStatusCol = (document.getElementById('payrollUserInfoStatusCol') && document.getElementById('payrollUserInfoStatusCol').value) || '';
+  var cycleMgmtUserIdCol = (document.getElementById('payrollCycleMgmtUserIdCol') && document.getElementById('payrollCycleMgmtUserIdCol').value) || 'A';
+  var cycleAgentUserIdCol = (document.getElementById('payrollCycleAgentUserIdCol') && document.getElementById('payrollCycleAgentUserIdCol').value) || 'A';
+  var cycleAgentSalaryCol = (document.getElementById('payrollCycleAgentSalaryCol') && document.getElementById('payrollCycleAgentSalaryCol').value) || 'D';
+  try {
+    var res = await fetch('/api/sheet/payroll-execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cycleId: Number(cycleId),
+        spreadsheetId: spreadsheetId,
+        discountRate: discountRateRaw === '' ? null : Number(discountRateRaw),
+        agentColor: agentColor || '#3b82f6',
+        managementColor: managementColor || '#10b981',
+        userInfoSheetName: userInfoSheetName || undefined,
+        userInfoUserIdCol: userInfoUserIdCol,
+        userInfoTitleCol: userInfoTitleCol,
+        userInfoSalaryCol: userInfoSalaryCol,
+        userInfoStatusCol: userInfoStatusCol || undefined,
+        cycleMgmtUserIdCol: cycleMgmtUserIdCol,
+        cycleAgentUserIdCol: cycleAgentUserIdCol,
+        cycleAgentSalaryCol: cycleAgentSalaryCol
+      })
+    });
+    var data = await res.json();
+    if (data.success) {
+      payrollMarkAuditRun(String(cycleId));
+      var html = payrollBuildResultHtml(data);
+      document.getElementById('payrollResultsContent').innerHTML = html;
+      document.getElementById('payrollResultsSection').classList.remove('hidden');
+      var toastMsg = data.message || 'تم تنفيذ التدقيق';
+      if (data.cycleSynced && toastMsg.indexOf('تمت مزامنة جداول الدورة') === -1) {
+        toastMsg = 'تمت مزامنة جداول الدورة من Google ثم ' + toastMsg;
+      }
+      if (typeof showToast === 'function') showToast(toastMsg, data.applied ? 'success' : 'warning');
+      if (typeof window.refreshDeferredBalanceCard === 'function') window.refreshDeferredBalanceCard();
+      if (typeof payrollRefreshAuditSession === 'function') payrollRefreshAuditSession();
+      payrollSaveDraft();
+    } else {
+      if (typeof showToast === 'function') showToast(data.message || 'فشل التنفيذ', 'error');
+    }
+  } catch (_) {
+    if (typeof showToast === 'function') showToast('خطأ في الاتصال', 'error');
+  } finally {
+    if (!fromRunAudit && btn) {
+      btn.disabled = false;
+      btn.innerHTML = payrollAuditBtnHtml();
+    }
+  }
+}
+
+async function payrollRunAudit() {
+  var btn = document.getElementById('payrollAuditBtn');
+  try {
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 1/2 مزامنة...';
+    }
+    var ok = await payrollSyncForAudit();
+    if (!ok) return;
+    if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 2/2 تطبيق...';
+    await payrollExecute(true);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = payrollAuditBtnHtml();
+    }
+  }
+}
+
+async function payrollSaveSettings() {
+  var discountRate = document.getElementById('payrollDiscountRate').value;
+  var agentColor = document.getElementById('payrollAgentColor').value;
+  var managementColor = document.getElementById('payrollMgmtColor').value;
+  try {
+    var res = await fetch('/api/sheet/payroll-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        discountRate: Number(discountRate) || 0,
+        agentColor: agentColor || '#3b82f6',
+        managementColor: managementColor || '#10b981'
+      })
+    });
+    var data = await res.json();
+    if (typeof showToast === 'function') showToast(data.message || (data.success ? 'تم حفظ الإعدادات' : 'فشل'), data.success ? 'success' : 'error');
+    if (data.success) payrollSaveDraft();
+  } catch (_) {
+    if (typeof showToast === 'function') showToast('خطأ في الاتصال', 'error');
+  }
+}
+
+async function payrollLoadSettings() {
+  try {
+    var res = await fetch('/api/sheet/payroll-settings');
+    var data = await res.json();
+    if (!data.success) return;
+    document.getElementById('payrollDiscountRate').value = data.discountRate != null ? data.discountRate : 0;
+    var ac = data.agentColor || '#3b82f6';
+    var mc = data.managementColor || '#10b981';
+    document.getElementById('payrollAgentColor').value = ac;
+    document.getElementById('payrollAgentColorText').value = ac;
+    document.getElementById('payrollMgmtColor').value = mc;
+    document.getElementById('payrollMgmtColorText').value = mc;
+  } catch (_) {}
+}
+
+(function initPayrollPage() {
+  payrollLoadSettings().then(function() {
+    return payrollLoadCycles();
+  }).then(function() {
+    return payrollRestoreDraft();
+  }).then(function() {
+    payrollWireDraftSave();
+    var csel = document.getElementById('payrollCycleSelect');
+    if (csel) {
+      csel.addEventListener('change', function() {
+        payrollRefreshAuditSession();
+        payrollSaveDraft();
+      });
+    }
+    return payrollRefreshAuditSession();
+  });
+})();
+</script>
